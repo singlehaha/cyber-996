@@ -429,10 +429,10 @@
 
                 try {
                     localStorage.setItem(this.saveKey, JSON.stringify(saveData));
-                    console.log('✅ 游戏已保存');
+                    // saveSystem.save 成功
                     return true;
                 } catch (e) {
-                    console.error('❌ 保存失败:', e);
+                    // saveSystem.save 失败
                     return false;
                 }
             },
@@ -442,7 +442,7 @@
                 try {
                     const saveData = localStorage.getItem(this.saveKey);
                     if (!saveData) {
-                        console.warn('⚠️ 没有找到存档');
+                        // 没有找到存档
                         return null;
                     }
 
@@ -456,10 +456,10 @@
                     gameState.flags = data.flags || {};
                     gameState.history = data.history || [];
 
-                    console.log('✅ 游戏已加载');
+                    // 游戏加载成功
                     return data;
                 } catch (e) {
-                    console.error('❌ 加载失败:', e);
+                    // 游戏加载失败
                     return null;
                 }
             },
@@ -468,10 +468,10 @@
             delete() {
                 try {
                     localStorage.removeItem(this.saveKey);
-                    console.log('✅ 存档已删除');
+                    // 存档删除成功
                     return true;
                 } catch (e) {
-                    console.error('❌ 删除失败:', e);
+                    // 存档删除失败
                     return false;
                 }
             },
@@ -483,6 +483,7 @@
         };
 
         // 游戏状态管理
+        const gameState = {
             currentChapter: 1,
             currentScene: 'intro',
             resources: {
@@ -670,7 +671,7 @@
                     sanity: '🤯 江欣开始胡言乱语了...',
                     social: '📉 人际关系危机！'
                 };
-                console.warn(messages[resourceName]);
+                // 资源危机警告
 
                 // 添加危机模式视觉反馈
                 const resourceBarElement = document.querySelector('.resource-bar');
@@ -707,7 +708,7 @@
                 const scene = this.getScene(sceneId);
 
                 if (!scene) {
-                    console.error(`场景 ${sceneId} 不存在`);
+                    // 场景不存在
                     return;
                 }
 
@@ -722,7 +723,7 @@
 
                 // 检查场景条件
                 if (scene.condition && !scene.condition()) {
-                    console.warn('场景条件不满足');
+                    // 场景条件不满足
                     return;
                 }
 
@@ -752,7 +753,7 @@
                 const currentScene = this.getScene(gameState.currentScene);
 
                 if (!currentScene || !currentScene.choices[choiceIndex]) {
-                    console.error('无效的选择');
+                    // 无效选择
                     return;
                 }
 
@@ -787,13 +788,37 @@
 
             // 显示结局
             showEnding(ending) {
-                const endingText = {
-                    good: '🎉 好结局：江欣手动救场，获得认可！',
-                    bad: '💀 坏结局：AI崩盘，全军覆没...',
-                    funny: '😂 搞笑结局：产品变成了一个只会讲笑话的AI！'
-                };
+                // 使用章节数据中定义的完整结局场景
+                const endingScene = this.getScene(`ending_${ending}`);
+                if (endingScene) {
+                    // 更新当前场景为结局场景
+                    gameState.currentScene = `ending_${ending}`;
 
-                uiRenderer.showTextImmediately(endingText[ending] || ending);
+                    // 执行场景进入效果
+                    if (endingScene.onEnter) {
+                        endingScene.onEnter();
+                    }
+
+                    // 更新UI
+                    uiRenderer.updateChapterInfo(gameState.currentChapter, `ending_${ending}`);
+                    uiRenderer.renderIllustration(endingScene.illustration);
+
+                    // 渲染结局文本（立即显示，因为结局文本较长）
+                    uiRenderer.showTextImmediately(endingScene.text);
+
+                    // 渲染结局选项
+                    if (endingScene.choices && endingScene.choices.length > 0) {
+                        uiRenderer.renderChoices(endingScene.choices);
+                    }
+                } else {
+                    // 备用：简单结局显示
+                    const endingText = {
+                        good: '🎉 好结局：江欣手动救场，获得认可！',
+                        bad: '💀 坏结局：AI崩盘，全军覆没...',
+                        funny: '😂 搞笑结局：产品变成了一个只会讲笑话的AI！'
+                    };
+                    uiRenderer.showTextImmediately(endingText[ending] || ending);
+                }
             },
 
             // 延迟工具
@@ -1199,7 +1224,7 @@ AI继续说道："是bug！因为bug总是出现在你 least expect it 哈哈哈
         // 初始化游戏
         function initGame() {
             uiRenderer.updateResourceBar();
-            console.log('游戏已初始化，资源系统已就绪');
+            // 游戏初始化完成
 
             // 检查是否有存档
             if (saveSystem.hasSave()) {
@@ -1211,7 +1236,7 @@ AI继续说道："是bug！因为bug总是出现在你 least expect it 哈哈哈
                 } else {
                     // 删除存档，开始新游戏
                     saveSystem.delete();
-                    console.log('开始新游戏');
+                    // 开始新游戏
                 }
             }
 
@@ -1281,78 +1306,6 @@ AI继续说道："是bug！因为bug总是出现在你 least expect it 哈哈哈
             }
         }
 
-        // 测试函数 - 临时用于开发测试
-        function testResourceSystem() {
-            console.log('=== 资源系统测试 ===');
-            console.log('初始资源:', gameState.resources);
-
-            // 测试1: 更新单个资源
-            resourceSystem.updateResource('techCoins', -30);
-            console.log('techCoins -30后:', gameState.resources.techCoins);  // 预期: 70
-
-            // 测试2: 批量更新资源
-            resourceSystem.updateResources({ techCoins: 20, sanity: -10 });
-            console.log('批量更新后:', gameState.resources);  // 预期: techCoins: 90, sanity: 90
-
-            // 测试3: 边界测试 - 超过上限
-            resourceSystem.updateResource('sanity', 30);  // max 100
-            console.log('sanity +30后:', gameState.resources.sanity);  // 预期: 100
-
-            // 测试4: 边界测试 - 低于下限
-            resourceSystem.updateResource('techCoins', -200);  // min 0
-            console.log('techCoins -200后:', gameState.resources.techCoins);  // 预期: 0
-
-            console.log('=== 测试完成 ===');
-        }
-
-        // 测试UI渲染模块（在控制台运行）
-        function testUIRenderer() {
-            console.log('=== UI渲染模块测试 ===');
-
-            // 测试1: 更新资源栏
-            console.log('测试资源栏更新...');
-            uiRenderer.updateResourceBar();
-            console.log('资源栏已更新');
-
-            // 测试2: 渲染插图
-            console.log('测试插图渲染...');
-            uiRenderer.renderIllustration('💻');
-            console.log('插图已渲染');
-
-            // 测试3: 渲染选项按钮
-            console.log('测试选项按钮渲染...');
-            uiRenderer.renderChoices([
-                { text: '选项1', effects: {}, nextScene: 'test' },
-                { text: '选项2', effects: {}, nextScene: 'test2' },
-                { text: '选项3', effects: {}, nextScene: 'test3' }
-            ]);
-            console.log('选项按钮已渲染');
-
-            // 测试4: 测试资源颜色变化
-            console.log('测试资源颜色变化...');
-            gameState.resources.techCoins = 15;
-            gameState.resources.sanity = 45;
-            gameState.resources.social = 80;
-            uiRenderer.updateResourceBar();
-            console.log('资源颜色已更新（红/橙/青）');
-
-            // 测试5: 更新章节信息
-            console.log('测试章节信息更新...');
-            uiRenderer.updateChapterInfo(2, '办公室危机');
-            console.log('章节信息已更新');
-
-            // 测试6: 打字效果
-            console.log('测试打字效果...');
-            uiRenderer.renderSceneText('这是一个测试文本，用于演示打字效果。').then(() => {
-                console.log('打字效果完成');
-            });
-
-            console.log('=== 测试完成 ===');
-            console.log('预期: 资源栏正确显示，按钮可点击，文本有打字效果');
-        }
-
-        // 测试UI渲染模块（在控制台运行）
-        // testUIRenderer();
-    </script>
+      </script>
 </body>
 </html>
