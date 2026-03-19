@@ -462,10 +462,407 @@
             }
         };
 
+        // 第一章章节数据
+        const chapters = {
+            1: {
+                title: '黑客松之夜',
+                scenes: {
+                    // 场景1: 开场
+                    intro: {
+                        illustration: '🌃',
+                        text: `周五晚上9点，写字楼里灯火通明。
+
+江欣刚刚结束了一天的996，正准备离开公司，突然收到了产品经理李明的消息。
+
+"江欣！明天早上8点有个紧急的黑客松比赛！我们需要一个AI智能助手原型！"
+
+江欣看了看时间，已经晚上9点了。这意味着她需要通宵赶工...
+
+"今晚能搞定吗？"李明充满期待地问道。
+
+江欣叹了口气。这是她入职以来的第10个通宵。`,
+                        choices: [
+                            {
+                                text: '接受任务，开始通宵',
+                                effects: { sanity: -10 },
+                                feedback: '江欣打开电脑，开始准备开发...',
+                                nextScene: 'team_choice'
+                            },
+                            {
+                                text: '拒绝任务，按时下班',
+                                effects: { social: -20, sanity: 10 },
+                                feedback: '李明很失望，但江欣准时下班了...',
+                                nextScene: 'ending_bad'
+                            }
+                        ]
+                    },
+
+                    // 场景2: 选择队友
+                    team_choice: {
+                        illustration: '👥',
+                        text: `江欣打开了公司的协作平台，需要选择队友一起参加黑客松。
+
+有三位同事可选：
+
+1. 张伟 - 可靠但保守的老员工，总是按时完成任务但缺乏创新
+2. 王芳 - AI狂热者，技术很强但经常过度设计
+3. 刘强 - 摸鱼专家，看似偷懒但总能找到捷径
+
+时间紧迫，江欣需要快速做出决定。`,
+                        choices: [
+                            {
+                                text: '选择张伟（可靠型）',
+                                effects: { techCoins: -10, sanity: 5 },
+                                feedback: '张伟加入了团队，开始制定详细的开发计划...',
+                                nextScene: 'team_reliable'
+                            },
+                            {
+                                text: '选择王芳（AI狂热者）',
+                                effects: { techCoins: -20, sanity: -5 },
+                                feedback: '王芳兴奋地提出了各种疯狂的技术方案...',
+                                nextScene: 'team_ai_fanatic'
+                            },
+                            {
+                                text: '选择刘强（摸鱼专家）',
+                                effects: { sanity: 10 },
+                                feedback: '刘强打了个哈欠，说他有"更聪明的方法"...',
+                                nextScene: 'team_slacker'
+                            }
+                        ]
+                    },
+
+                    // 场景3: 张伟路线 - 稳妥开发
+                    team_reliable: {
+                        illustration: '📋',
+                        text: `张伟拿出了详细的甘特图。"我们按计划来：23点完成需求分析，凌晨2点完成核心功能，5点进行测试，7点准备演示。"
+
+"这么保守..."江欣有点担心，"但至少不会出大问题。"
+
+时间一分一秒过去，进展很顺利，但江欣越来越困了。
+
+凌晨3点，张伟提醒道："江欣，你的代码有bug，需要重构。"
+
+江欣看了看时间，距离演示还有5个小时。`,
+                        choices: [
+                            {
+                                text: '熬夜重构代码',
+                                effects: { sanity: -20, techCoins: 10 },
+                                feedback: '江欣强打精神，开始重构代码...',
+                                nextScene: 'final_hours_reliable'
+                            },
+                            {
+                                text: '暂时不管bug，继续开发',
+                                effects: { techCoins: -10 },
+                                feedback: '江欣决定先完成功能，bug再说...',
+                                nextScene: 'final_hours_reliable'
+                            }
+                        ]
+                    },
+
+                    // 场景4: 王芳路线 - AI狂热
+                    team_ai_fanatic: {
+                        illustration: '🤖',
+                        text: `王芳眼睛发亮："我们可以用最新的GPT-5 API！再加个强化学习模块！还要集成多模态输入！"
+
+"等等，我们只有10个小时..."江欣试图阻止。
+
+"相信我，这个架构非常优雅！"王芳已经开始了疯狂编码。
+
+凌晨2点，王芳突然大叫："完了！API配额用完了！"
+
+江欣看了看系统，AI核心功能完全依赖于外部API，而公司的配额已经耗尽。
+
+现在距离演示还有6个小时。`,
+                        choices: [
+                            {
+                                text: '自己写简化版AI模型',
+                                effects: { sanity: -30, techCoins: -20 },
+                                feedback: '江欣开始疯狂地写代码，尝试自己实现AI...',
+                                nextScene: 'final_hours_ai'
+                            },
+                            {
+                                text: '紧急申请更多配额',
+                                effects: { social: -10, techCoins: 10 },
+                                feedback: '江欣开始到处求人借API配额...',
+                                nextScene: 'final_hours_ai'
+                            }
+                        ]
+                    },
+
+                    // 场景5: 刘强路线 - 摸鱼智慧
+                    team_slacker: {
+                        illustration: '🎮',
+                        text: `刘强拿出了手机："兄弟，我有个哥们做了一个类似的开源项目。我们fork一下，改改UI就行了。"
+
+"这...这合适吗？"江欣犹豫了。
+
+"黑客松嘛，重要的是结果，不是过程。"刘强理直气壮。
+
+凌晨1点，刘强说："搞定！基础功能都有了，现在只需要..."
+
+突然，公司安全系统发来警告："检测到可疑代码！"
+
+原来刘强"借鉴"的开源项目包含了一段恶意代码。`,
+                        choices: [
+                            {
+                                text: '手动清理恶意代码',
+                                effects: { sanity: -25, techCoins: 5 },
+                                feedback: '江欣开始逐行检查代码...',
+                                nextScene: 'final_hours_slacker'
+                            },
+                            {
+                                text: '换一个开源项目',
+                                effects: { techCoins: -15, sanity: 5 },
+                                feedback: '刘强赶紧去找另一个项目...',
+                                nextScene: 'final_hours_slacker'
+                            }
+                        ]
+                    },
+
+                    // 场景6: 最后冲刺 - 可靠路线
+                    final_hours_reliable: {
+                        illustration: '⏰',
+                        text: `早上6点，距离演示还有2小时。
+
+张伟的方案基本完成了，但缺少亮点。产品经理李明路过时皱了皱眉："这个...有点太普通了吧？"
+
+江欣知道，他们需要给产品加点"料"。
+
+她的理智值已经很低了，眼睛开始看不清屏幕。
+
+但此时，她想到了一个疯狂的想法...`,
+                        choices: [
+                            {
+                                text: '添加AI聊天功能（有风险）',
+                                effects: { sanity: -15, techCoins: 15 },
+                                feedback: '江欣开始快速集成AI功能...',
+                                nextScene: 'demo_time'
+                            },
+                            {
+                                text: '保持现状，稳妥演示',
+                                effects: { sanity: 5 },
+                                feedback: '江欣决定保持稳定，不做冒险...',
+                                nextScene: 'demo_time'
+                            }
+                        ]
+                    },
+
+                    // 场景7: 最后冲刺 - AI路线
+                    final_hours_ai: {
+                        illustration: '🔥',
+                        text: `早上5点，王芳终于搞定了API问题（或者江欣写完了简化版模型）。
+
+但是系统测试发现了很多bug。AI会时不时给出奇怪的回答。
+
+"没事，演示的时候我们会手动引导！"王芳乐观地说。
+
+江欣看了眼测试日志，有些回答真的很离谱："用户提问'你好'，AI回答'我是一只香蕉'。"
+
+现在距离演示还有3小时。`,
+                        choices: [
+                            {
+                                text: '修复关键bug',
+                                effects: { sanity: -20, techCoins: 10 },
+                                feedback: '江欣开始紧急修复最严重的bug...',
+                                nextScene: 'demo_time'
+                            },
+                            {
+                                text: '准备演示话术，掩盖bug',
+                                effects: { social: 10, techCoins: -5 },
+                                feedback: '江欣开始准备如何巧妙地避开bug...',
+                                nextScene: 'demo_time'
+                            }
+                        ]
+                    },
+
+                    // 场景8: 最后冲刺 - 摸鱼路线
+                    final_hours_slacker: {
+                        illustration: '🚨',
+                        text: `早上4点，刘强的方案终于清理干净了。
+
+但江欣发现，这个开源项目的功能和需求不太匹配。很多核心功能都没有。
+
+"我们...可能需要自己写一些功能。"江欣无奈地说。
+
+刘强："我这就要下班了啊兄弟，早知道这么麻烦我就不接这活了。"
+
+现在距离演示还有4小时，江欣需要独自完成缺失的功能。`,
+                        choices: [
+                            {
+                                text: '通宵完成缺失功能',
+                                effects: { sanity: -30, techCoins: 20 },
+                                feedback: '江欣开始疯狂编码...',
+                                nextScene: 'demo_time'
+                            },
+                            {
+                                text: '简化需求，降低预期',
+                                effects: { social: -15, sanity: 10 },
+                                feedback: '江欣决定调整产品范围...',
+                                nextScene: 'demo_time'
+                            }
+                        ]
+                    },
+
+                    // 场景9: 演示时刻
+                    demo_time: {
+                        illustration: '🎤',
+                        text: `早上8点，演示开始了。
+
+公司的高管们坐在台下，表情严肃。产品经理李明给江欣使了个眼色："别紧张。"
+
+江欣深吸一口气，开始演示。
+
+"我们开发的AI助手名叫'小智'，它能够..."
+
+突然，系统出现了一个意外...`,
+                        choices: [
+                            {
+                                text: '临场发挥，手动救场',
+                                effects: { sanity: -10, social: 20 },
+                                feedback: '江欣开始即兴发挥...',
+                                nextScene: 'check_ending'
+                            },
+                            {
+                                text: '强行继续演示',
+                                effects: { social: -10 },
+                                feedback: '江欣硬着头皮继续...',
+                                nextScene: 'check_ending'
+                            }
+                        ]
+                    },
+
+                    // 场景10: 结局判断
+                    check_ending: {
+                        illustration: '📊',
+                        text: `演示结束了，高管们开始讨论...
+
+江欣忐忑地等待结果。`,
+                        choices: [],
+                        onEnter: function() {
+                            // 根据资源判断结局
+                            const sanity = gameState.resources.sanity;
+                            const techCoins = gameState.resources.techCoins;
+                            const social = gameState.resources.social;
+
+                            setTimeout(() => {
+                                let ending;
+                                if (sanity >= 40 && techCoins >= 60 && social >= 40) {
+                                    ending = 'good';
+                                } else if (sanity <= 20 || techCoins <= 30) {
+                                    ending = 'bad';
+                                } else {
+                                    ending = 'funny';
+                                }
+                                sceneEngine.showEnding(ending);
+                            }, 2000);
+                        }
+                    },
+
+                    // 好结局
+                    ending_good: {
+                        illustration: '🎉',
+                        text: `CEO站起身来，微笑着说："虽然有些小问题，但这个产品很有潜力！江欣，你做得很好。"
+
+产品经理李明拍了拍江欣的肩膀："太棒了！这个项目会成为我们的明星产品！"
+
+江欣松了一口气，所有的努力都值得了。
+
+"对了，"CEO补充道，"鉴于你这次的表现，我们决定给你加薪20%，并且...你可以补休三天。"
+
+江欣几乎要哭了。这是她入职以来第一次得到真正的认可。
+
+虽然科技行业的996文化依然存在，但至少今天，江欣感到了一丝温暖。
+
+【第一章 完】
+达成结局：技术救赎`,
+                        choices: [
+                            {
+                                text: '继续游戏（第二章即将推出）',
+                                effects: {},
+                                feedback: '感谢游玩！',
+                                ending: 'good'
+                            }
+                        ]
+                    },
+
+                    // 坏结局
+                    ending_bad: {
+                        illustration: '💀',
+                        text: `演示进行到一半，AI突然开始输出乱码："系统错误...系统错误..."
+
+台下的高管们开始窃窃私语。产品经理李明的脸色变得很难看。
+
+"抱歉，我们...我们遇到了一些技术问题。"江欣的声音在颤抖。
+
+CEO摇了摇头："这种质量的产品，怎么能够推向市场？"
+
+演示结束后，李明把江欣叫到办公室："江欣，我对你很失望。这个项目关系到我们部门的预算..."
+
+第二天，江欣收到了HR的通知："由于连续绩效不达标，公司决定和你解除劳动合同。"
+
+江欣收拾着东西，看着自己工作了三年的工位。她知道，这不是她的错。这是整个系统的问题。
+
+但在这个残酷的行业里，没有人会听她的解释。
+
+【游戏结束】
+达成结局：技术崩盘`,
+                        choices: [
+                            {
+                                text: '重新开始',
+                                effects: {},
+                                feedback: '游戏将重置...',
+                                ending: 'bad'
+                            }
+                        ]
+                    },
+
+                    // 搞笑结局
+                    ending_funny: {
+                        illustration: '😂',
+                        text: `演示过程中，AI突然开始讲冷笑话："你知道程序员最讨厌什么吗？"
+
+台下的高管们愣住了。
+
+AI继续说道："是bug！因为bug总是出现在你 least expect it 哈哈哈哈！"
+
+全场一片寂静。
+
+突然，CEO笑了起来："哈哈！这个AI很有幽默感！我喜欢！"
+
+产品经理李明目瞪口呆，但很快反应过来："对对对！这是我们特意设计的'幽默AI助手'！"
+
+江欣已经完全懵了。这完全不是她的设计！
+
+"这个创意很好，"CEO继续说，"我们把它命名为'笑话小智'，推向喜剧市场！"
+
+散会后，李明对江欣说："你这是因祸得福啊！虽然产品方向完全偏了，但CEO很喜欢！"
+
+江欣不知道该哭还是该笑。她的AI助手，变成了一个讲笑话的玩具。
+
+但至少，她保住了工作。
+
+【第一章 完】
+达成结局：意外成功`,
+                        choices: [
+                            {
+                                text: '继续游戏（第二章即将推出）',
+                                effects: {},
+                                feedback: '感谢游玩！',
+                                ending: 'funny'
+                            }
+                        ]
+                    }
+                }
+            }
+        };
+
         // 初始化游戏
         function initGame() {
             uiRenderer.updateResourceBar();
             console.log('游戏已初始化，资源系统已就绪');
+
+            // 自动加载第一个场景
+            sceneEngine.loadScene('intro');
         }
 
         // 页面加载完成后初始化
