@@ -207,19 +207,97 @@
             }
         };
 
-        // UI渲染器
+        // UI渲染模块
         const uiRenderer = {
             // 更新资源栏
             updateResourceBar() {
-                document.getElementById('tech-coins').textContent = gameState.resources.techCoins;
-                document.getElementById('sanity').textContent = gameState.resources.sanity;
-                document.getElementById('social').textContent = gameState.resources.social;
+                document.getElementById('tech-coins').textContent =
+                    gameState.resources.techCoins;
+                document.getElementById('sanity').textContent =
+                    gameState.resources.sanity;
+                document.getElementById('social').textContent =
+                    gameState.resources.social;
+
+                // 根据数值改变颜色
+                this.colorizeResources();
             },
 
-            // 显示场景
-            displayScene(sceneId) {
-                // 场景数据将在后续实现
-                console.log(`Displaying scene: ${sceneId}`);
+            // 根据数值为资源上色
+            colorizeResources() {
+                const colorize = (id, value) => {
+                    const element = document.getElementById(id);
+                    if (value <= 20) {
+                        element.style.color = '#ff4444';
+                    } else if (value <= 50) {
+                        element.style.color = '#ffaa00';
+                    } else {
+                        element.style.color = '#00f3ff';
+                    }
+                };
+
+                colorize('tech-coins', gameState.resources.techCoins);
+                colorize('sanity', gameState.resources.sanity);
+                colorize('social', gameState.resources.social);
+            },
+
+            // 渲染场景文本（打字效果）
+            async renderSceneText(text) {
+                const textElement = document.getElementById('text-content');
+                textElement.innerHTML = '';
+
+                let index = 0;
+                const speed = 30; // 打字速度
+
+                return new Promise(resolve => {
+                    const typeWriter = () => {
+                        if (index < text.length) {
+                            textElement.innerHTML += text.charAt(index);
+                            index++;
+                            setTimeout(typeWriter, speed);
+                        } else {
+                            resolve();
+                        }
+                    };
+                    typeWriter();
+                });
+            },
+
+            // 立即显示文本（跳过打字效果）
+            showTextImmediately(text) {
+                const textElement = document.getElementById('text-content');
+                textElement.innerHTML = text;
+            },
+
+            // 渲染场景插图
+            renderIllustration(emoji) {
+                const illustrationElement = document.getElementById('illustration');
+                illustrationElement.textContent = emoji || '';
+            },
+
+            // 渲染选项按钮
+            renderChoices(choices) {
+                const choicesArea = document.getElementById('choices-area');
+                choicesArea.innerHTML = '';
+
+                choices.forEach((choice, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-btn';
+                    button.textContent = `${['A', 'B', 'C', 'D'][index]}. ${choice.text}`;
+                    button.onclick = () => sceneEngine.handleChoice(index);
+                    choicesArea.appendChild(button);
+                });
+            },
+
+            // 清空选项区域
+            clearChoices() {
+                const choicesArea = document.getElementById('choices-area');
+                choicesArea.innerHTML = '';
+            },
+
+            // 更新章节信息
+            updateChapterInfo(chapter, scene) {
+                document.querySelector('.chapter-info').textContent =
+                    `第${chapter}章 · ${scene}`;
             }
         };
 
