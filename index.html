@@ -397,8 +397,54 @@
             console.log('=== 测试完成 ===');
         }
 
-        // 测试资源系统（在控制台运行）
-        // testResourceSystem();
+        // 测试UI渲染模块（在控制台运行）
+        function testUIRenderer() {
+            console.log('=== UI渲染模块测试 ===');
+
+            // 测试1: 更新资源栏
+            console.log('测试资源栏更新...');
+            uiRenderer.updateResourceBar();
+            console.log('资源栏已更新');
+
+            // 测试2: 渲染插图
+            console.log('测试插图渲染...');
+            uiRenderer.renderIllustration('💻');
+            console.log('插图已渲染');
+
+            // 测试3: 渲染选项按钮
+            console.log('测试选项按钮渲染...');
+            uiRenderer.renderChoices([
+                { text: '选项1', effects: {}, nextScene: 'test' },
+                { text: '选项2', effects: {}, nextScene: 'test2' },
+                { text: '选项3', effects: {}, nextScene: 'test3' }
+            ]);
+            console.log('选项按钮已渲染');
+
+            // 测试4: 测试资源颜色变化
+            console.log('测试资源颜色变化...');
+            gameState.resources.techCoins = 15;
+            gameState.resources.sanity = 45;
+            gameState.resources.social = 80;
+            uiRenderer.updateResourceBar();
+            console.log('资源颜色已更新（红/橙/青）');
+
+            // 测试5: 更新章节信息
+            console.log('测试章节信息更新...');
+            uiRenderer.updateChapterInfo(2, '办公室危机');
+            console.log('章节信息已更新');
+
+            // 测试6: 打字效果
+            console.log('测试打字效果...');
+            uiRenderer.renderSceneText('这是一个测试文本，用于演示打字效果。').then(() => {
+                console.log('打字效果完成');
+            });
+
+            console.log('=== 测试完成 ===');
+            console.log('预期: 资源栏正确显示，按钮可点击，文本有打字效果');
+        }
+
+        // 测试UI渲染模块（在控制台运行）
+        // testUIRenderer();
     </script>
 </body>
 </html>
