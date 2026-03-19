@@ -980,7 +980,21 @@ AI继续说道："是bug！因为bug总是出现在你 least expect it 哈哈哈
             uiRenderer.updateResourceBar();
             console.log('游戏已初始化，资源系统已就绪');
 
-            // 自动加载第一个场景
+            // 检查是否有存档
+            if (saveSystem.hasSave()) {
+                // 询问玩家是否要读取存档
+                const shouldLoad = confirm('检测到存档文件，是否要读取存档？\n（选择"否"将开始新游戏）');
+                if (shouldLoad) {
+                    loadGame();
+                    return;
+                } else {
+                    // 删除存档，开始新游戏
+                    saveSystem.delete();
+                    console.log('开始新游戏');
+                }
+            }
+
+            // 没有存档或选择开始新游戏，自动加载第一个场景
             sceneEngine.loadScene('intro');
         }
 
@@ -989,6 +1003,9 @@ AI继续说道："是bug！因为bug总是出现在你 least expect it 哈哈哈
             initGame();
             updateLoadButtonState();
         });
+
+        // 设置页面加载时自动初始化游戏
+        window.onload = initGame;
 
         // 全局存档函数
         function saveGame() {
