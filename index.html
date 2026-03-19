@@ -364,6 +364,104 @@
             }
         };
 
+        // 场景引擎
+        const sceneEngine = {
+            // 加载并显示场景
+            async loadScene(sceneId) {
+                const scene = this.getScene(sceneId);
+
+                if (!scene) {
+                    console.error(`场景 ${sceneId} 不存在`);
+                    return;
+                }
+
+                // 更新当前场景
+                gameState.currentScene = sceneId;
+                gameState.pushHistory(sceneId);
+
+                // 执行场景进入效果
+                if (scene.onEnter) {
+                    scene.onEnter();
+                }
+
+                // 检查场景条件
+                if (scene.condition && !scene.condition()) {
+                    console.warn('场景条件不满足');
+                    return;
+                }
+
+                // 更新UI
+                uiRenderer.updateChapterInfo(gameState.currentChapter, sceneId);
+                uiRenderer.renderIllustration(scene.illustration);
+
+                // 渲染文本（打字效果）
+                await uiRenderer.renderSceneText(scene.text);
+
+                // 渲染选项
+                uiRenderer.renderChoices(scene.choices);
+            },
+
+            // 获取场景数据
+            getScene(sceneId) {
+                // 从章节数据中获取场景
+                const chapter = chapters[gameState.currentChapter];
+                if (chapter && chapter.scenes[sceneId]) {
+                    return chapter.scenes[sceneId];
+                }
+                return null;
+            },
+
+            // 处理玩家选择
+            async handleChoice(choiceIndex) {
+                const currentScene = this.getScene(gameState.currentScene);
+
+                if (!currentScene || !currentScene.choices[choiceIndex]) {
+                    console.error('无效的选择');
+                    return;
+                }
+
+                const choice = currentScene.choices[choiceIndex];
+
+                // 清空选项
+                uiRenderer.clearChoices();
+
+                // 应用资源变化
+                if (choice.effects) {
+                    resourceSystem.updateResources(choice.effects);
+                }
+
+                // 显示选择反馈
+                const feedback = choice.feedback || '';
+                if (feedback) {
+                    uiRenderer.showTextImmediately(feedback);
+                    await this.delay(1500);
+                }
+
+                // 跳转到下一个场景
+                if (choice.nextScene) {
+                    await this.loadScene(choice.nextScene);
+                } else if (choice.ending) {
+                    this.showEnding(choice.ending);
+                }
+            },
+
+            // 显示结局
+            showEnding(ending) {
+                const endingText = {
+                    good: '🎉 好结局：江欣手动救场，获得认可！',
+                    bad: '💀 坏结局：AI崩盘，全军覆没...',
+                    funny: '😂 搞笑结局：产品变成了一个只会讲笑话的AI！'
+                };
+
+                uiRenderer.showTextImmediately(endingText[ending] || ending);
+            },
+
+            // 延迟工具
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        };
+
         // 初始化游戏
         function initGame() {
             uiRenderer.updateResourceBar();
