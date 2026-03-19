@@ -206,6 +206,121 @@
                 return this.history.pop();
             }
         };
+
+        // UI渲染器
+        const uiRenderer = {
+            // 更新资源栏
+            updateResourceBar() {
+                document.getElementById('tech-coins').textContent = gameState.resources.techCoins;
+                document.getElementById('sanity').textContent = gameState.resources.sanity;
+                document.getElementById('social').textContent = gameState.resources.social;
+            },
+
+            // 显示场景
+            displayScene(sceneId) {
+                // 场景数据将在后续实现
+                console.log(`Displaying scene: ${sceneId}`);
+            }
+        };
+
+        // 资源系统管理
+        const resourceSystem = {
+            // 更新单个资源
+            updateResource(resourceName, amount) {
+                const oldValue = gameState.resources[resourceName];
+                gameState.resources[resourceName] = Math.max(0, Math.min(
+                    resourceName === 'techCoins' ? 999 : 100,
+                    oldValue + amount
+                ));
+
+                // 触发UI更新
+                uiRenderer.updateResourceBar();
+
+                // 检查危机状态
+                this.checkCrisis(resourceName);
+
+                return gameState.resources[resourceName];
+            },
+
+            // 批量更新资源
+            updateResources(changes) {
+                for (const [resource, amount] of Object.entries(changes)) {
+                    this.updateResource(resource, amount);
+                }
+            },
+
+            // 检查危机状态
+            checkCrisis(resourceName) {
+                const value = gameState.resources[resourceName];
+
+                if (value <= 20) {
+                    this.triggerCrisisEffect(resourceName);
+                }
+
+                if (value === 0) {
+                    this.handleGameOver(resourceName);
+                }
+            },
+
+            // 触发危机效果
+            triggerCrisisEffect(resourceName) {
+                const messages = {
+                    techCoins: '⚠️ 技术币不足！',
+                    sanity: '🤯 江欣开始胡言乱语了...',
+                    social: '📉 人际关系危机！'
+                };
+                console.warn(messages[resourceName]);
+                // 可以在这里添加特殊视觉效果
+            },
+
+            // 处理游戏结束
+            handleGameOver(resourceName) {
+                const reasons = {
+                    techCoins: '没有技术币，无法继续开发...',
+                    sanity: '江欣彻底崩溃了...',
+                    social: '江欣被"优化"了...'
+                };
+
+                alert(`游戏结束：${reasons[resourceName]}`);
+                // 可以在这里添加游戏结束逻辑
+            }
+        };
+
+        // 初始化游戏
+        function initGame() {
+            uiRenderer.updateResourceBar();
+            console.log('游戏已初始化，资源系统已就绪');
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initGame);
+
+        // 测试函数 - 临时用于开发测试
+        function testResourceSystem() {
+            console.log('=== 资源系统测试 ===');
+            console.log('初始资源:', gameState.resources);
+
+            // 测试1: 更新单个资源
+            resourceSystem.updateResource('techCoins', -30);
+            console.log('techCoins -30后:', gameState.resources.techCoins);  // 预期: 70
+
+            // 测试2: 批量更新资源
+            resourceSystem.updateResources({ techCoins: 20, sanity: -10 });
+            console.log('批量更新后:', gameState.resources);  // 预期: techCoins: 90, sanity: 90
+
+            // 测试3: 边界测试 - 超过上限
+            resourceSystem.updateResource('sanity', 30);  // max 100
+            console.log('sanity +30后:', gameState.resources.sanity);  // 预期: 100
+
+            // 测试4: 边界测试 - 低于下限
+            resourceSystem.updateResource('techCoins', -200);  // min 0
+            console.log('techCoins -200后:', gameState.resources.techCoins);  // 预期: 0
+
+            console.log('=== 测试完成 ===');
+        }
+
+        // 测试资源系统（在控制台运行）
+        // testResourceSystem();
     </script>
 </body>
 </html>
