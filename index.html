@@ -173,7 +173,39 @@
         </div>
     </div>
     <script>
-        // JavaScript将在后续任务中添加
+        // 游戏状态管理
+        const gameState = {
+            currentChapter: 1,
+            currentScene: 'intro',
+            resources: {
+                techCoins: 100,
+                sanity: 100,
+                social: 100
+            },
+            inventory: [],
+            flags: {},
+            history: [],
+
+            // 重置游戏状态
+            reset() {
+                this.currentChapter = 1;
+                this.currentScene = 'intro';
+                this.resources = { techCoins: 100, sanity: 100, social: 100 };
+                this.inventory = [];
+                this.flags = {};
+                this.history = [];
+            },
+
+            // 保存历史记录
+            pushHistory(sceneId) {
+                this.history.push(sceneId);
+            },
+
+            // 获取上一个场景
+            popHistory() {
+                return this.history.pop();
+            }
+        };
     </script>
 </body>
 </html>
