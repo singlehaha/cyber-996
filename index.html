@@ -170,6 +170,61 @@
         .choice-btn:active {
             transform: scale(0.98);
         }
+
+        /* CSS Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(0, 243, 255, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(0, 243, 255, 0);
+            }
+        }
+
+        @keyframes blink {
+            0%, 50% {
+                opacity: 1;
+            }
+            51%, 100% {
+                opacity: 0.3;
+            }
+        }
+
+        /* Crisis mode and updated classes */
+        .crisis-mode {
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+        }
+
+        .resource-item.updated {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .resource-bar.crisis-mode {
+            border-color: #ff0000 !important;
+            background: rgba(255, 0, 0, 0.1) !important;
+        }
+
+        .blink-warning {
+            animation: blink 1s infinite;
+        }
     </style>
 </head>
 <body>
@@ -326,12 +381,27 @@
         const uiRenderer = {
             // 更新资源栏
             updateResourceBar() {
-                document.getElementById('tech-coins').textContent =
-                    gameState.resources.techCoins;
-                document.getElementById('sanity').textContent =
-                    gameState.resources.sanity;
-                document.getElementById('social').textContent =
-                    gameState.resources.social;
+                const techCoinsElement = document.getElementById('tech-coins');
+                const sanityElement = document.getElementById('sanity');
+                const socialElement = document.getElementById('social');
+                const resourceBarElement = document.querySelector('.resource-bar');
+
+                // 更新数值
+                techCoinsElement.textContent = gameState.resources.techCoins;
+                sanityElement.textContent = gameState.resources.sanity;
+                socialElement.textContent = gameState.resources.social;
+
+                // 添加updated类以触发动画
+                techCoinsElement.classList.add('updated');
+                sanityElement.classList.add('updated');
+                socialElement.classList.add('updated');
+
+                // 移除updated类（用于下次触发动画）
+                setTimeout(() => {
+                    techCoinsElement.classList.remove('updated');
+                    sanityElement.classList.remove('updated');
+                    socialElement.classList.remove('updated');
+                }, 500);
 
                 // 根据数值改变颜色
                 this.colorizeResources();
@@ -463,7 +533,20 @@
                     social: '📉 人际关系危机！'
                 };
                 console.warn(messages[resourceName]);
-                // 可以在这里添加特殊视觉效果
+
+                // 添加危机模式视觉反馈
+                const resourceBarElement = document.querySelector('.resource-bar');
+                const resourceElement = document.getElementById(resourceName === 'techCoins' ? 'tech-coins' : resourceName);
+
+                // 添加危机模式样式
+                resourceBarElement.classList.add('crisis-mode');
+                resourceElement.classList.add('blink-warning');
+
+                // 3秒后移除危机模式样式
+                setTimeout(() => {
+                    resourceBarElement.classList.remove('crisis-mode');
+                    resourceElement.classList.remove('blink-warning');
+                }, 3000);
             },
 
             // 处理游戏结束
